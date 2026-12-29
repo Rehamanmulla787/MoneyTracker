@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Money Tracker</title>
+<meta name="claude:search" content="A phone-friendly money ledger. See each person's balance, record money received and sent, track repayment, search history and share a summary. A udhaar or khata tracker.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"></head><body>
+<div id="login" class="login-screen">
+  <section class="auth-card" aria-labelledby="auth-title">
+    <div class="auth-brand"><span class="auth-mark" aria-hidden="true">₹</span><h1 id="auth-title">Money Tracker</h1></div>
+    <p class="auth-subtitle">Sign in to manage your money.</p>
+    <div id="auth-loading" role="status">Checking your session…</div>
+    <div id="auth-controls" hidden>
+      <button id="google" class="google-button" type="button" disabled><span class="google-g" aria-hidden="true">G</span> Continue with Google</button>
+      <button id="google-popup" class="text-button popup-option" type="button" disabled>Use a Google sign-in popup instead</button>
+      <div class="auth-divider"><span>or use email</span></div>
+      <form id="auth-form">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+        <div id="confirm-field" hidden>
+          <label for="confirm-password">Confirm password</label>
+          <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" placeholder="Re-enter your password">
+        </div>
+        <button id="auth-submit" class="primary auth-submit" type="submit" disabled>Sign in</button>
+      </form>
+      <div class="auth-links">
+        <button id="forgot" class="text-button" type="button" disabled>Forgot password?</button>
+        <button id="switch-auth" class="text-button" type="button" disabled>Create an account</button>
+      </div>
+    </div>
+    <p id="lerr" class="auth-message" role="status" aria-live="polite"></p>
+    <button id="auth-retry" type="button" hidden>Reload and try again</button>
+  </section>
+</div>
+<div id="app" hidden>
+<main>
+<section id="home">
+<div class="hero"><div class="profile-row"><h1>Money Tracker</h1>
+<button id="profile" type="button" aria-label="Account settings" aria-haspopup="dialog" aria-controls="account-dialog"><span aria-hidden="true"></span></button></div>
+<div class="flex"><div class="total g">You need to return<b class="out" id="owe">₹0</b></div><div class="total g">You will get back<b class="in" id="get">₹0</b></div></div>
+</div><div class="flex" style="margin-top:16px"><button id="tp">People</button><button id="th">History</button></div>
+<div id="filters" class="flex"><input id="q" class="g" placeholder="Search name or note" aria-label="Search"><input id="month" type="month" class="g" aria-label="Month"></div>
+<div id="list"></div>
+</section>
+<section id="person" hidden>
+<div class="hero"><div class="flex"><button id="back">Back</button><h1 class="g" id="pname" style="margin:0"></h1><button id="share">Share</button></div>
+<div class="total" style="margin-top:12px"><span id="pstat"></span><b id="pbal" style="font-size:36px"></b><div class="bar"><i id="pbar"></i></div><small id="pprog"></small></div></div>
+<div id="chat"></div>
+</section>
+<p id="msg" role="status">Loading…</p><button id="db-retry" type="button" hidden>Retry loading entries</button>
+<dialog id="account-dialog" class="account-panel" aria-labelledby="account-title">
+<div class="profile-row"><h2 id="account-title">Account settings</h2><button id="profile-close" type="button" aria-label="Close account settings" autofocus>×</button></div>
+<p id="account-email"></p>
+<div class="flex"><button id="add-password" type="button" hidden>Add a password</button><button id="logout" type="button">Sign out</button></div>
+<form id="link-password-form" hidden>
+  <label for="link-password">New password</label><input id="link-password" type="password" autocomplete="new-password" required minlength="6" placeholder="At least 6 characters">
+  <label for="link-confirm">Confirm password</label><input id="link-confirm" type="password" autocomplete="new-password" required minlength="6" placeholder="Re-enter password">
+  <div class="flex account-actions"><button id="link-cancel" type="button">Cancel</button><button id="link-submit" class="primary g" type="submit">Save password</button></div>
+</form>
+<p id="account-status" role="status" aria-live="polite"></p>
+</dialog>
+</main>
+<div class="dock"><div class="flex" id="dock"></div></div>
+<div id="shade" hidden><div class="sheet">
+<div class="flex"><button id="in">Received</button><button id="out">Sent</button><span class="g"></span><button id="close">Close</button></div>
+<input id="name" placeholder="Person's name" list="names" autocomplete="off" aria-label="Name"><datalist id="names"></datalist>
+<input id="amt" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Amount (₹)" aria-label="Amount">
+<div class="flex" id="chips" style="margin-top:8px"></div>
+<select id="method" aria-label="Payment method"><option>UPI</option><option>Cash</option><option>Bank</option></select>
+<input id="note" placeholder="Note (optional)" aria-label="Note"><input id="date" type="date" aria-label="Date">
+<p id="err" class="out" role="alert"></p>
+<div class="flex"><button id="del">Delete</button><button id="save" class="primary g">Save entry</button></div>
+</div></div>
+<div id="sshade" hidden><div class="sheet">
+<div class="flex"><h1 class="g" style="margin:0">Share</h1><button id="sclose">Close</button></div>
+<div class="flex" style="margin-top:12px"><button id="s1" class="g">Reminder</button><button id="s2" class="g">With history</button></div>
+<textarea id="text" rows="8" aria-label="Message"></textarea>
+<button id="more" class="primary" style="width:100%;margin-top:12px">Share via apps</button>
+<div class="apps"><a id="wa" target="_blank" rel="noopener">WhatsApp</a><a id="tg" target="_blank" rel="noopener">Telegram</a><a id="sms" target="_blank" rel="noopener">SMS</a><a id="mail" target="_blank" rel="noopener">Email</a></div>
+<button id="copy" style="width:100%">Copy message</button>
+</div></div>
+</div>
+<script src="app.js" defer></script></body></html>
